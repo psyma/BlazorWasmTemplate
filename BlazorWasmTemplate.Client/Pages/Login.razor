@@ -1,0 +1,176 @@
+@page "/Login"
+
+@using System.ComponentModel.DataAnnotations 
+@using Blazored.LocalStorage
+@using BlazorWasmTemplate.Client.Services.Auth
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Localization
+
+@inject IAuthService AuthService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Resources> Localizer
+@inject ILocalStorageService LocalStorageService
+
+<MudThemeProvider IsDarkMode="IsDarkMode"/>
+
+<AuthorizeView>
+    <Authorized>
+        <RedirectToHome />
+    </Authorized>
+    <NotAuthorized>
+        <div class="relative flex h-[100dvh] items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-[linear-gradient(rgba(9,9,11,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(9,9,11,0.05)_1px,transparent_1px)] bg-[size:56px_56px]"></div>
+            <div class="absolute -right-[120px] -top-[120px] h-[420px] w-[420px] rounded-full bg-zinc-950/5 blur-3xl"></div>
+            <div class="absolute -bottom-[120px] -left-[120px] h-[320px] w-[320px] rounded-full bg-zinc-950/5 blur-3xl"></div>
+            <div class="absolute top-5 right-5 flex flex-row gap-2">
+                <CultureSelector />
+                <MudIconButton 
+                    Color="@(IsDarkMode ? Color.Default : Color.Primary)"
+                    OnClick="@ToggleDarkMode" 
+                    Icon="@(IsDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" 
+                    Variant="Variant.Filled" Size="Size.Small"/>
+            </div>
+            <MudContainer MaxWidth="MaxWidth.Small" >  
+                <MudPaper Class="relative flex flex-col gap-5 pa-8 w-full" Outlined="true" Square="true" Elevation="5">
+                    @if (_onSubmit)
+                    {
+                        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="absolute top-0 left-0" Striped="true"/>
+                    }
+                    <MudText Typo="Typo.h6" Align="Align.Center">
+                        @Localizer["Welcome"]
+                    </MudText> 
+                    @*#if (IncludeGoogleAuth)*@
+                    <MudStack Spacing="3">
+                        <MudButton OnClick="@HandleGoogleLogin" Disabled="_onSubmit" Variant="Variant.Outlined" FullWidth="true"
+                                   StartIcon="@Icons.Custom.Brands.Google">
+                            @Localizer["Login with google"]
+                        </MudButton>
+                    </MudStack> 
+                    @*#endif*@
+                    <div class="flex items-center w-full gap-3">
+                        <div class="flex-1 h-px bg-gray-300"></div>
+                        <span class="whitespace-nowrap text-sm text-gray-500 uppercase">@Localizer["Or"]</span>
+                        <div class="flex-1 h-px bg-gray-300"></div>
+                    </div> 
+                    <MudStack Spacing="3">
+                        <MudForm @ref="_form" OnEnterPressed="HandlePasswordLogin" SuppressImplicitSubmission="false">
+                            <MudStack Spacing="3">
+                                <MudTextField T="string"
+                                              Label="@Localizer["Email"]"
+                                              Disabled="_onSubmit"
+                                              @bind-Value="_email"
+                                              Required="true"
+                                              InputType="InputType.Email"
+                                              Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Outlined.Email"
+                                              RequiredError="@Localizer["Email is required"]"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Validation="@(new EmailAddressAttribute { ErrorMessage = Localizer["The email address is invalid"] })" />
+
+                                <MudTextField T="string"
+                                              Label="@Localizer["Password"]"
+                                              Disabled="_onSubmit"
+                                              @bind-Value="_password"
+                                              InputType=@(IsShowPassword ? InputType.Text : InputType.Password)
+                                              Adornment="Adornment.Start"
+                                              IconSize="Size.Small"
+                                              AdornmentIcon=@(IsShowPassword ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)
+                                              OnAdornmentClick="() => { IsShowPassword = !IsShowPassword; }"
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Required="true"
+                                              RequiredError="@Localizer["Password is required"]" />
+
+                                <MudButton Disabled="_onSubmit"
+                                           Variant="Variant.Filled"
+                                           ButtonType="ButtonType.Submit"
+                                           OnClick="@HandlePasswordLogin"
+                                           Color="Color.Primary"
+                                           FullWidth="true"
+                                           Class="mt-2 rounded-lg">
+                                    @Localizer["Login"]
+                                </MudButton>
+                                
+                                <div class="flex flex-row justify-between">
+                                    <MudLink Href="/Register" Typo="Typo.caption">
+                                        @Localizer["Don't have an account? Register"]
+                                    </MudLink>
+                                    <MudLink Href="/ForgotPassword" Typo="Typo.caption">
+                                        @Localizer["Forgot password?"]
+                                    </MudLink>
+                                </div>
+                            </MudStack>
+                        </MudForm>
+                    </MudStack>
+                </MudPaper>
+            </MudContainer>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private bool IsDarkMode { get; set; }
+    private bool IsShowPassword { get; set; }
+    private bool _onSubmit;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private MudForm? _form;
+    
+    [SupplyParameterFromQuery] public string? Message { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
+            Snackbar.Configuration.PreventDuplicates = false;
+            
+            if (!string.IsNullOrEmpty(Message))
+            {
+                Snackbar.Clear();
+                Snackbar.Add(Message, Severity.Info); 
+            }
+            
+            IsDarkMode = await LocalStorageService.GetItemAsync<bool>("darkMode");
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task HandlePasswordLogin()
+    {
+        if (_form is null) return;
+
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+        
+        _onSubmit = true;
+
+        var isValid = await AuthService.Login(_email, _password);
+        if (isValid)
+        {
+            NavigationManager.NavigateTo("/Home", forceLoad: false);
+            return;
+        }
+
+        _onSubmit = false;
+
+        Snackbar.Clear();
+        Snackbar.Add("Invalid email or password", Severity.Error);
+    }
+    
+    private async Task ToggleDarkMode()
+    {
+        IsDarkMode = !IsDarkMode;
+        await LocalStorageService.SetItemAsync("darkMode", IsDarkMode);
+    }
+    
+    private void HandleGoogleLogin()
+    {
+#if IncludeGoogleAuth
+        var loginUrl = AuthService.BuildExternalLoginUrl("Google");
+        NavigationManager.NavigateTo(loginUrl, forceLoad: true);
+#endif
+    }
+}

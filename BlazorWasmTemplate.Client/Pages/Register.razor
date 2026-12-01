@@ -1,0 +1,165 @@
+@page "/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text.RegularExpressions 
+@using Blazored.LocalStorage
+@using BlazorWasmTemplate.Client.Services.Auth
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Localization
+
+@inject IAuthService AuthService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Resources> Localizer
+@inject ILocalStorageService LocalStorageService
+
+<MudThemeProvider IsDarkMode="IsDarkMode"/>
+
+<AuthorizeView>
+    <Authorized>
+        <RedirectToHome />
+    </Authorized>
+    <NotAuthorized>
+        <div class="relative flex h-[100dvh] items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-[linear-gradient(rgba(9,9,11,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(9,9,11,0.05)_1px,transparent_1px)] bg-[size:56px_56px]"></div>
+            <div class="absolute -right-[120px] -top-[120px] h-[420px] w-[420px] rounded-full bg-zinc-950/5 blur-3xl"></div>
+            <div class="absolute -bottom-[120px] -left-[120px] h-[320px] w-[320px] rounded-full bg-zinc-950/5 blur-3xl"></div>
+            <div class="absolute top-5 right-5 flex flex-row gap-2">
+                <CultureSelector />
+                <MudIconButton 
+                    Color="@(IsDarkMode ? Color.Default : Color.Primary)"
+                    OnClick="@ToggleDarkMode" 
+                    Icon="@(IsDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" 
+                    Variant="Variant.Filled" Size="Size.Small"/>
+            </div>
+            <MudContainer MaxWidth="MaxWidth.Small" >  
+                <MudPaper Class="relative flex flex-col gap-5 pa-8 w-full" Outlined="true" Square="true" Elevation="5">
+                    @if (_onSubmit)
+                    {
+                        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="absolute top-0 left-0" Striped="true"/>
+                    }
+                    <MudText Typo="Typo.h6" Align="Align.Center">
+                        @Localizer["Create account"]
+                    </MudText>
+                    <MudForm @ref="_form">
+                        <MudStack Spacing="3">
+                            <MudTextField T="string"
+                                          Label="@Localizer["Email"]"
+                                          Disabled="_onSubmit"
+                                          @bind-Value="@Input.Email"
+                                          Required="true"
+                                          InputType="InputType.Email"
+                                          Adornment="Adornment.Start"
+                                          AdornmentIcon="@Icons.Material.Outlined.Email"
+                                          RequiredError="@Localizer["Email is required"]"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Validation="@(new EmailAddressAttribute { ErrorMessage = Localizer["The email address is invalid"] })"/>
+                            
+                              <MudTextField T="string"
+                                  Label="@Localizer["Password"]"
+                                  Disabled="_onSubmit"
+                                  @bind-Value="@Input.Password"
+                                  IconSize="Size.Small"
+                                  HelperText="@Localizer["Choose a strong password"]"
+                                  InputType=@(IsShowPassword ? InputType.Text : InputType.Password)
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon=@(IsShowPassword ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)
+                                  OnAdornmentClick="() => { IsShowPassword = !IsShowPassword; }"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  Validation="@(new Func<string, IEnumerable<string>>(PasswordStrength))"
+                                  Required="true"
+                                  RequiredError="@Localizer["Password is required"]"/>
+                    
+                            <MudTextField T="string"
+                                          Label="@Localizer["Confirm password"]"
+                                          Disabled="_onSubmit" 
+                                          IconSize="Size.Small"
+                                          Adornment="Adornment.Start"
+                                          InputType=@(IsShowPassword ? InputType.Text : InputType.Password)
+                                          AdornmentIcon=@(IsShowPassword ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)
+                                          OnAdornmentClick="() => { IsShowPassword = !IsShowPassword; }"
+                                          HelperText="@Localizer["Make sure both passwords match"]" 
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Validation="@(new Func<string, string?>(PasswordMatch))"/>
+                            
+                            <MudButton Disabled="_onSubmit"
+                                       Variant="Variant.Filled"
+                                       OnClick="@HandleRegisterSubmit"
+                                       Color="Color.Primary"
+                                       FullWidth="true"
+                                       Class="mt-2 rounded-lg">
+                                @Localizer["Register"]
+                            </MudButton>
+                    
+                            <MudLink Href="/Login" Typo="Typo.caption">@Localizer["Already have an account?"]</MudLink>
+                        </MudStack>
+                    </MudForm>
+                </MudPaper>
+            </MudContainer>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private bool IsDarkMode { get; set; }
+    private bool IsShowPassword { get; set; }
+    private bool _onSubmit;
+    
+    private InputModel Input { get; set; } = new();
+    private MudForm _form = new();
+    
+    private string? PasswordMatch(string arg) => Input.Password != arg ? Localizer["Passwords don't match"].Value : null;
+
+    private async Task HandleRegisterSubmit()
+    {
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+        
+        _onSubmit = true;
+        
+        var (success, message) = await AuthService.Register(Input.Email, Input.Password);
+        if (success)
+        {
+            Snackbar.Clear();
+            Snackbar.Add($"{Localizer["Email confirmation has been sent to"]} {Input.Email}", Severity.Success);
+
+            await Task.Delay(2000);
+            NavigationManager.NavigateTo("/Login?Message=Please confirm your email", forceLoad: true);
+            return;
+        }
+
+        _onSubmit = false;
+        Snackbar.Clear();
+        Snackbar.Add(Localizer[message], Severity.Error);
+    }
+    
+    private async Task ToggleDarkMode()
+    {
+        IsDarkMode = !IsDarkMode;
+        await LocalStorageService.SetItemAsync("darkMode", IsDarkMode);
+    }
+    
+    private IEnumerable<string> PasswordStrength(string pw)
+    {
+        if (string.IsNullOrWhiteSpace(pw))
+        {
+            yield return Localizer["Password is required"];
+            yield break;
+        }
+
+        if (pw.Length < 8) yield return Localizer["Password must be at least of length 8"];
+        if (!Regex.IsMatch(pw, @"[A-Z]")) yield return Localizer["Password must contain at least one capital letter"];
+        if (!Regex.IsMatch(pw, @"[a-z]")) yield return Localizer["Password must contain at least one lowercase letter"];
+        if (!Regex.IsMatch(pw, @"[0-9]")) yield return Localizer["Password must contain at least one digit"];
+        if (!Regex.IsMatch(pw, @"[^a-zA-Z0-9]")) yield return Localizer["Password must contain at least one special character"];
+    }
+    
+    private sealed class InputModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

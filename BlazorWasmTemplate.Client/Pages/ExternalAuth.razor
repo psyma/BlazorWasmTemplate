@@ -1,0 +1,22 @@
+@page "/external/auth" 
+
+@using BlazorWasmTemplate.Client.Provider
+@using BlazorWasmTemplate.Client.Services.Auth
+
+@inject NavigationManager NavigationManager
+@inject JwtAuthStateProvider JwtAuthStateProvider
+@inject IAuthService AuthService
+
+@code { 
+    protected override async Task OnInitializedAsync()
+    {
+        var success = await AuthService.Refresh();
+        if (!success)
+        {
+            JwtAuthStateProvider.NotifyUserLogout();
+            NavigationManager.NavigateTo("/Login", forceLoad: false);
+        }
+        
+        NavigationManager.NavigateTo("/Home", forceLoad: false);
+    }
+}

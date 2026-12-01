@@ -1,0 +1,13 @@
+@page "/auth"
+
+@using Microsoft.AspNetCore.Components.Authorization
+
+<AuthorizeView>
+    <Authorized>
+        <p>You are authorized</p>
+        <MudText Class="mb-4">Hello @context.User.Identity?.Name!</MudText>
+    </Authorized>
+    <NotAuthorized>
+        <RedirectToLogin/>
+    </NotAuthorized>
+</AuthorizeView>

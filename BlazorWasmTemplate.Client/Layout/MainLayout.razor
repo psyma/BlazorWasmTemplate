@@ -1,0 +1,218 @@
+﻿@inherits LayoutComponentBase
+
+@using Blazored.LocalStorage
+@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor.StaticInput
+@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@inject ILocalStorageService LocalStorageService
+@inject ISnackbar Snackbar
+@inject IJSRuntime JsRuntime
+
+<MudThemeProvider Theme="@_theme" IsDarkMode="IsDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudLayout>
+    <AuthorizeView Context="auth">
+        <Authorized>
+            @if (!IsPublicRoute)
+            {
+                <MudAppBar Elevation="1">
+                    <MudStaticNavDrawerToggle
+                        DrawerId="nav-drawer"
+                        @bind-Open="DrawerOpen"
+                        Icon="@Icons.Material.Filled.Menu"
+                        Color="Color.Inherit"
+                        Edge="Edge.Start"/>
+
+                    <a href="/"
+                       class="flex items-center gap-3"
+                       aria-label="Blazor WebAssembly">
+
+                        <img src="/images/logo.png"
+                             class="h-12 w-8 object-contain"
+                             alt="blazor"/>
+
+                        <img src="/images/logo.png"
+                             class="hidden h-11 w-auto object-contain sm:block"
+                             alt="blazor"/>
+                    </a>
+
+                    <MudSpacer/>
+
+                    <div class="flex flex-row gap-2">
+                        <CultureSelector/>
+
+                        <MudBadge Origin="Origin.TopRight"
+                                  Icon="@Icons.Material.Filled.Circle"
+                                  Color="Color.Error"
+                                  Overlap="false"
+                                  Dot="true">
+
+                            <MudMenu Icon="@Icons.Material.Outlined.Person"
+                                     Size="Size.Small"
+                                     Dense="true"
+                                     Color="@(IsDarkMode ? Color.Default : Color.Primary)"
+                                     Variant="Variant.Filled">
+
+                                <MudMenuItem Disabled="true"
+                                             Icon="@Icons.Material.Filled.Email">
+                                    @auth.User.Identity?.Name
+                                </MudMenuItem>
+                            </MudMenu>
+                        </MudBadge>
+
+                        <MudIconButton
+                            Color="@(IsDarkMode ? Color.Default : Color.Primary)"
+                            OnClick="@ToggleDarkMode"
+                            Icon="@(IsDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                            Variant="Variant.Filled"
+                            Size="Size.Small"/>
+                    </div>
+                </MudAppBar>
+
+                <MudDrawer id="nav-drawer"
+                           @bind-Open="DrawerOpen"
+                           ClipMode="DrawerClipMode.Always"
+                           Elevation="2">
+
+                    <NavMenu/>
+                </MudDrawer>
+            }
+        </Authorized>
+    </AuthorizeView>
+
+    @if (IsPublicRoute)
+    {
+        @Body
+    }
+    else
+    {
+        <MudMainContent>
+            @Body
+        </MudMainContent>
+    }
+</MudLayout>
+
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool IsDarkMode { get; set; }
+    private bool IsPublicRoute { get; set; }
+    private bool DrawerOpen { get; set; } = true;
+    private MudTheme? _theme = null;
+    
+    private static readonly HashSet<string> PublicRoutes =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "/login",
+            "/register",
+            "/forgotpassword",
+            "/resetpassword"
+        };
+
+    private readonly PaletteLight _lightPalette = new()
+    {
+        Black = "#110e2d",
+        AppbarText = "#424242",
+        AppbarBackground = "rgba(255,255,255,0.8)",
+        DrawerBackground = "#ffffff",
+        GrayLight = "#e8e8e8",
+        GrayLighter = "#f9f9f9",
+    };
+
+    private readonly PaletteDark _darkPalette = new()
+    {
+        Primary = "#7e6fff",
+        Surface = "#1e1e2d",
+        Background = "#1a1a27",
+        BackgroundGray = "#151521",
+        AppbarText = "#92929f",
+        AppbarBackground = "rgba(26,26,39,0.8)",
+        DrawerBackground = "#1a1a27",
+        ActionDefault = "#74718e",
+        ActionDisabled = "#9999994d",
+        ActionDisabledBackground = "#605f6d4d",
+        TextPrimary = "#b2b0bf",
+        TextSecondary = "#92929f",
+        TextDisabled = "#ffffff33",
+        DrawerIcon = "#92929f",
+        DrawerText = "#92929f",
+        GrayLight = "#2a2833",
+        GrayLighter = "#1e1e2d",
+        Info = "#4a86ff",
+        Success = "#3dcb6c",
+        Warning = "#ffb545",
+        Error = "#ff3f5f",
+        LinesDefault = "#33323e",
+        TableLines = "#33323e",
+        Divider = "#292838",
+        OverlayLight = "#1e1e2d80",
+    };
+
+    public string DarkLightModeButtonIcon => IsDarkMode switch
+    {
+        true => Icons.Material.Rounded.AutoMode,
+        false => Icons.Material.Outlined.DarkMode,
+    };
+    
+    protected override void OnInitialized()
+    {
+        _theme = new()
+        {
+            PaletteLight = _lightPalette,
+            PaletteDark = _darkPalette,
+            LayoutProperties = new LayoutProperties()
+        };
+        
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
+        Snackbar.Configuration.PreventDuplicates = false;
+        IsPublicRoute = CheckPublicRoute(NavigationManager.Uri);
+        NavigationManager.LocationChanged += HandleLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        await JsRuntime.InvokeVoidAsync("HideElement", "loading-screen");
+        await InvokeAsync(StateHasChanged);
+    }
+    
+    private static bool CheckPublicRoute(string location)
+    {
+        var uri = new Uri(location);
+        var path = uri.AbsolutePath.TrimEnd('/');
+
+        return PublicRoutes.Contains(path);
+    }
+    
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            IsPublicRoute = CheckPublicRoute(args.Location);
+            StateHasChanged();
+        });
+    }
+    
+    private async Task ToggleDarkMode()
+    {
+        IsDarkMode = !IsDarkMode;
+        await LocalStorageService.SetItemAsync("darkMode", IsDarkMode);
+    }
+    
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= HandleLocationChanged;
+    }
+}
+
+

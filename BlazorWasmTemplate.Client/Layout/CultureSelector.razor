@@ -1,0 +1,36 @@
+@using System.Globalization
+@using Blazored.LocalStorage
+
+@inject NavigationManager NavigationManager  
+@inject ILocalStorageService LocalStorage
+
+<div class="flex w-full justify-end items-center">
+    <select @bind="Culture" class="text-black p-1">
+        <option value="en-US">English</option>
+        <option value="zh-Hant">中文（繁體)</option>
+    </select> 
+
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Culture = CultureInfo.CurrentCulture;
+    }
+    
+    private CultureInfo Culture
+    {
+        get => CultureInfo.CurrentCulture;
+        set
+        {
+            if (Equals(CultureInfo.CurrentCulture, value)) return;
+            
+            LocalStorage.SetItemAsync("culture", value.Name).GetAwaiter();
+            var uri = new Uri(NavigationManager.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.Unescaped);
+            var cultureEscaped = Uri.EscapeDataString(value.Name);
+            var uriEscaped = Uri.EscapeDataString(uri);
+
+            NavigationManager.NavigateTo($"Culture/Set?culture={cultureEscaped}&redirectUri={uriEscaped}", forceLoad: true);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "blazorwasmtemplate.client",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "watch-css": "npx @tailwindcss/cli -i ./wwwroot/css/blazor.css -o ./wwwroot/css/blazor.min.css --watch",
+    "watch-js": "webpack ./index.js --output-path ./wwwroot/js --output-filename index.bundle.js --mode development --watch",
+    "build": "webpack ./index.js --output-path ./wwwroot/js --output-filename index.bundle.js --mode production"
+  },
+  "author": "Rickben Anthony Gimeda",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "webpack": "^5.97.0",
+    "webpack-cli": "^6.0.1"
+  }
+}

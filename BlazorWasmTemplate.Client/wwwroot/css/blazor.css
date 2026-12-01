@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+.app-loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 100vh;
+    padding: 24px;
+
+    background:
+            radial-gradient(
+                    circle at center,
+                    #ffffff 0%,
+                    #f7f7f7 100%
+            );
+
+    font-family:
+            "Public Sans",
+            "Roboto",
+            "Noto Sans TC",
+            Arial,
+            sans-serif;
+}
+
+.app-loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+    animation: loading-fade-in 0.6s ease-out;
+}
+
+.app-loading-logo {
+    margin-bottom: 36px;
+
+    color: #171717;
+    font-size: clamp(24px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+}
+
+.app-loading-spinner {
+    width: 38px;
+    height: 38px;
+
+    border: 3px solid #dddddd;
+    border-top-color: #171717;
+    border-radius: 50%;
+
+    animation: loading-spin 0.8s linear infinite;
+}
+
+.app-loading-text {
+    margin: 18px 0 0;
+
+    color: #666666;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.app-loading-text::after {
+    content: "";
+    display: inline-block;
+    width: 1.5em;
+    text-align: left;
+    animation: loading-dots 1.4s steps(4, end) infinite;
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loading-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes loading-dots {
+    0% {
+        content: "";
+    }
+
+    25% {
+        content: ".";
+    }
+
+    50% {
+        content: "..";
+    }
+
+    75%,
+    100% {
+        content: "...";
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-loading-content,
+    .app-loading-spinner,
+    .app-loading-text::after {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+    }
+}

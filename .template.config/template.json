@@ -1,0 +1,93 @@
+{
+	"$schema": "https://json.schemastore.org/template",
+	"author": "Rickben Anthony Gimeda",
+	"classifications": ["Web", "Blazor", "MudBlazor", "JWT", "WebAssembly"],
+	"identity": "Custom.MudBlazor.FullStack",
+	"name": "MudBlazor Full Stack with JWT",
+	"shortName": "BlazorWasmTemplate",
+	"sourceName": "BlazorWasmTemplate",
+	"preferNameDirectory": true,
+	"description": "Full-stack Blazor application with MudBlazor, JWT authentication and EF Core.",
+	"tags": {
+		"language": "C#",
+		"type": "solution"
+	},
+	"sources": [
+		{
+			"modifiers": [
+				{
+					"exclude": [
+						"**/bin/**",
+						"**/obj/**",
+						"**/.git/**",
+						"**/.idea/**",
+						"**/.vs/**",
+						"**/.vscode/**",
+						"**/node_modules/**",
+						"**/Logs/**",
+						"**/publish/**",
+						"**/*.user",
+						"**/*.pfx",
+						"**/*.key",
+						"**/*.db",
+						"**/.env",
+						"**/.env.*",
+						"**/appsettings.Local.json"
+					]
+				},
+				{
+					"condition": "(!IncludeGoogleAuth)",
+					"exclude": ["**/Settings/GoogleSettings.cs"]
+				}
+			]
+		}
+	],
+	"symbols": {
+		"Database": {
+			"type": "parameter",
+			"datatype": "choice",
+			"description": "Database provider",
+			"defaultValue": "PostgreSQL",
+			"choices": [
+				{
+					"choice": "SqlServer",
+					"description": "Microsoft SQL Server"
+				},
+				{
+					"choice": "PostgreSQL",
+					"description": "PostgreSQL database"
+				},
+				{
+					"choice": "MySQL",
+					"description": "MySQL database"
+				},
+				{
+					"choice": "SQLite",
+					"description": "SQLite database"
+				}
+			]
+		},
+		"UseSqlServer": {
+			"type": "computed",
+			"value": "Database == \"SqlServer\""
+		},
+		"UsePostgreSQL": {
+			"type": "computed",
+			"value": "Database == \"PostgreSQL\""
+		},
+		"UseMySQL": {
+			"type": "computed",
+			"value": "Database == \"MySQL\""
+		},
+		"UseSQLite": {
+			"type": "computed",
+			"value": "Database == \"SQLite\""
+		},
+		"IncludeGoogleAuth": {
+			"type": "parameter",
+			"datatype": "bool",
+			"defaultValue": "false",
+			"description": "Include Google OAuth authentication"
+		}
+	}
+}
