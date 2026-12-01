@@ -31,10 +31,8 @@ dotnet tool install --global dotnet-ef --version "10.*"
 
 ## Template Installation
 
-From the template root directory:
-
 ```bash
-dotnet new install .
+curl -fsSL https://gist.githubusercontent.com/psyma/7d652ab26eb6bbb8652033f0bd41ac2f/raw | bash
 ```
 
 Verify the installation:
