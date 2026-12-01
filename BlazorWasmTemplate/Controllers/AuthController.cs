@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -8,8 +7,11 @@ using BlazorWasmTemplate.Email;
 using BlazorWasmTemplate.Models.Auth;
 using BlazorWasmTemplate.Services.JwtToken;
 using BlazorWasmTemplate.Settings;
+#if IncludeGoogleAuth
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
+#endif
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
