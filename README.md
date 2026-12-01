@@ -76,11 +76,13 @@ dotnet new BlazorWasmTemplate --help
 ```bash
 cd MyApplication
 dotnet restore
+dotnet build
 ```
 
 ### 2. Configure the Server
 
 Update the Server project's `appsettings.json` with your application settings.
+IMPORTANT: AdminCredential RoleId must match the RoleArray Id of ADMINISTRATOR
 
 | Section             | Purpose                       |
 | ------------------- | ----------------------------- |
