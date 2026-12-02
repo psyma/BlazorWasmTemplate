@@ -34,7 +34,6 @@ public class AuthController : Controller
     private readonly ICustomEmailSender<AppUser> _emailSender;
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
-    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly JwtSettings _jwtSettings;
 
     public AuthController(
@@ -53,7 +52,6 @@ public class AuthController : Controller
         _emailSender =  emailSender;
         _userManager = userManager;
         _signInManager = signInManager;
-        _roleManager = roleManager;
         _jwtSettings = jwtSettings.Value;
     }
     

@@ -1,4 +1,4 @@
-namespace BlazorWasmTemplate.Logging;
+namespace BlazorWasmTemplate.Middleware;
 
 public class IpLoggingMiddleware
 {

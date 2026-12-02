@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-    <DefineConstants>$(DefineConstants);UsePostgreSQL;IncludeGoogleAuth</DefineConstants>
+    <DefineConstants>$(DefineConstants);UseSQLite;IncludeGoogleAuth</DefineConstants>
   </PropertyGroup>
 
 

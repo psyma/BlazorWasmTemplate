@@ -47,7 +47,7 @@
 			"type": "parameter",
 			"datatype": "choice",
 			"description": "Database provider",
-			"defaultValue": "PostgreSQL",
+			"defaultValue": "SQLite",
 			"choices": [
 				{
 					"choice": "SqlServer",

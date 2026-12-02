@@ -49,10 +49,10 @@ dotnet new BlazorWasmTemplate -n MyApplication
 
 ### Available Parameters
 
-| Parameter             | Options                              | Default    |
-| --------------------- | ------------------------------------ | ---------- |
-| `--Database`          | SqlServer, PostgreSQL, MySQL, SQLite | PostgreSQL |
-| `--IncludeGoogleAuth` | true, false                          | false      |
+| Parameter             | Options                              | Default |
+| --------------------- | ------------------------------------ | ------- |
+| `--Database`          | SqlServer, PostgreSQL, MySQL, SQLite | SQLite  |
+| `--IncludeGoogleAuth` | true, false                          | false   |
 
 Example with SQLite and Google authentication:
 

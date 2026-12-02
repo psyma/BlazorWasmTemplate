@@ -5,7 +5,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "watch-css": "npx @tailwindcss/cli -i ./wwwroot/css/blazor.css -o ./wwwroot/css/blazor.min.css --watch",
-    "watch-js": "webpack ./index.js --output-path ./wwwroot/js --output-filename index.bundle.js --mode development --watch",
+    "watch-js": "webpack ./index.js --output-path ./wwwroot/js --output-filename index.bundle.js --mode production --watch",
     "build": "webpack ./index.js --output-path ./wwwroot/js --output-filename index.bundle.js --mode production"
   },
   "author": "Rickben Anthony Gimeda",

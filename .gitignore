@@ -490,3 +490,4 @@ Migrations/
 blazor.db
 blazor.db-shm
 blazor.db-wal
+appsettings.json

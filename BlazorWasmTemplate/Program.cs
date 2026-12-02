@@ -10,6 +10,7 @@ using BlazorWasmTemplate.Components;
 using BlazorWasmTemplate.DbContext;
 using BlazorWasmTemplate.Email;
 using BlazorWasmTemplate.Logging;
+using BlazorWasmTemplate.Middleware;
 using BlazorWasmTemplate.Models.Auth;
 using BlazorWasmTemplate.Services.JwtToken;
 using BlazorWasmTemplate.Settings;
@@ -24,7 +25,9 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
 InitLogger.Init();
+#if UsePostgreSQL
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+#endif
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
@@ -324,6 +327,7 @@ else
 app.UseResponseCompression(); 
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch => { branch.UseStatusCodePagesWithReExecute("/not-found"); });
 app.UseMiddleware<IpLoggingMiddleware>();
+app.UseMiddleware<ContentSecurityPolicyMiddleware>();
 app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseCookiePolicy();
