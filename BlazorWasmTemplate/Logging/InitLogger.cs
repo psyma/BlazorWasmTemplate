@@ -7,7 +7,7 @@ public class InitLogger
 {
     public static void Init()
     {
-        const string appName = "blazor";
+        const string appName = "BlazorWasmTemplate";
         var logDir = LogPathProvider.GetTodayLogDirectory();
         
         Directory.CreateDirectory(logDir);

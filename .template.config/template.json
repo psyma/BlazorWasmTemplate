@@ -5,7 +5,7 @@
 	"identity": "Custom.MudBlazor.FullStack",
 	"name": "MudBlazor Full Stack with JWT",
 	"shortName": "BlazorWasmTemplate",
-	"sourceName": "blazor",
+	"sourceName": "BlazorWasmTemplate",
 	"preferNameDirectory": true,
 	"description": "Full-stack Blazor application with MudBlazor, JWT authentication and EF Core.",
 	"tags": {

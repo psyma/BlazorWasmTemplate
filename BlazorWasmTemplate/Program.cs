@@ -106,7 +106,7 @@ authenticationBuilder.AddJwtBearer(options =>
 var googleSettings = builder.Configuration.GetSection("GoogleSettings").Get<GoogleSettings>() ?? throw new InvalidOperationException("Google settings not found.");
 authenticationBuilder.AddCookie(IdentityConstants.ExternalScheme, options =>
 {
-    options.Cookie.Name = "blazor";
+    options.Cookie.Name = "BlazorWasmTemplate";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
     options.SlidingExpiration = false;
     options.Cookie.SameSite = SameSiteMode.None;
